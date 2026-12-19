@@ -9,12 +9,23 @@ that many places from the end; anything before it could have been sent by the vi
     2            two: a Cloudflare Worker or CDN in front of one of the above
 
 Used for sign-in and password-reset limits, form spam limits, invitations and the activity log. Never for setup:
-it asks for the setup code from any address but the machine's own.
+it asks for the setup code from anywhere but the machine itself (same_computer).
 """
 import ipaddress
 import os
 
 LOCAL = ('127.0.0.1', '::1')
+FORWARDED = ('X-Forwarded-For', 'X-Forwarded-Host', 'X-Forwarded-Proto', 'X-Real-IP', 'Forwarded', 'Via')
+
+
+def same_computer(handler):
+    """True when the browser runs on this machine. Through Caddy or nginx here, every visitor connects from 127.0.0.1:
+    those requests carry a proxy's header, or the public address they were sent to."""
+    if handler.client_address[0] not in LOCAL or any(handler.headers.get(k) for k in FORWARDED):
+        return False
+    host = (handler.headers.get('Host') or '').strip().lower()
+    host = host[1:].split(']')[0] if host.startswith('[') else host.split(':')[0]
+    return host in LOCAL or host == 'localhost' or host.endswith('.localhost')
 
 
 def hops():

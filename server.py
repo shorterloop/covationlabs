@@ -2764,13 +2764,12 @@ class Handler(SimpleHTTPRequestHandler):
     def setup_allowed(self, b=None):
         if users():
             raise ValueError('This CMS is already set up. Sign in.')
-        local = self.client_address[0] in ('127.0.0.1', '::1')
-        if not local and str((b or {}).get('code', '')).strip().upper() != SETUP_CODE:
+        if not clientip.same_computer(self) and str((b or {}).get('code', '')).strip().upper() != SETUP_CODE:
             raise ValueError('Enter the setup code shown in the terminal where the CMS runs')
 
     def get_setup_status(self):
         self.json({'needed': not users(), 'database': store.backend.name, 'filesAllowed': files_allowed(),
-                   'codeNeeded': self.client_address[0] not in ('127.0.0.1', '::1'), 'siteName': settings()['siteName'],
+                   'codeNeeded': not clientip.same_computer(self), 'siteName': settings()['siteName'],
                    'db': SETUP_DB, 'keepWarning': keep_warning(), 'keptOn': config_kept(),
                    'configFile': str(CONFIG_FILE) if not users() and config_kept() in ('volume', 'file') else ''})
 

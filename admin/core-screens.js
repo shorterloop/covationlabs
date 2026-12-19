@@ -453,7 +453,9 @@ export async function setupWizard(root, status, done) {
     at(2);
     const pw = strongPassword();
     const f = h(`<form novalidate><h1>Name your site and create your account</h1><p>You'll be the owner: you can invite the rest of your team once you're in. All of this can be changed later.</p>
-      <table class="setup__table"><tbody>
+      <table class="setup__table"><tbody>${status.codeNeeded && !code ? `
+        <tr><th><label for="su-code">Setup code</label></th><td colspan="2"><input id="su-code" class="input mono" name="code" placeholder="From the terminal" autocomplete="off" spellcheck="false" required>
+          <span class="hint">Shown in the terminal or log where the CMS runs. It shows that this is your server.</span></td></tr>` : ''}
         <tr><th><label for="su-site">Site title</label></th><td colspan="2"><input id="su-site" class="input" name="siteName" value="${esc(status.siteName === 'My website' ? '' : status.siteName)}" required></td></tr>
         <tr><th><label for="su-user">Username</label></th><td colspan="2"><input id="su-user" class="input" name="username" autocomplete="username" spellcheck="false" required>
           <span class="hint">Letters, numbers, dots, dashes and underscores. You can sign in with it or with your email.</span></td></tr>
@@ -482,13 +484,13 @@ export async function setupWizard(root, status, done) {
     f.onsubmit = async e => {
       e.preventDefault();
       const msg = f.querySelector('.msg');
-      const problem = !f.siteName.value.trim() ? 'Enter the site title.' : !/^[a-z0-9._-]{3,60}$/i.test(f.username.value.trim()) ? 'Choose a username of 3 to 60 letters, numbers, dots, dashes or underscores.'
+      const problem = f.code && !f.code.value.trim() ? 'Enter the setup code.' : !f.siteName.value.trim() ? 'Enter the site title.' : !/^[a-z0-9._-]{3,60}$/i.test(f.username.value.trim()) ? 'Choose a username of 3 to 60 letters, numbers, dots, dashes or underscores.'
         : f.password.value.length < 10 ? 'Use a password of at least 10 characters.' : !weak.hidden && !f.weak.checked ? 'Confirm that you want to use a weak password, or choose a stronger one.'
         : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? 'Enter a valid email address.' : '';
       if (problem) { msg.innerHTML = `<div class="error">${esc(problem)}</div>`; return; }
       try {
         await api('setup/admin', { method: 'POST', json: { siteName: f.siteName.value.trim(), username: f.username.value.trim(), name: f.name.value.trim(), email: f.email.value.trim(),
-          password: f.password.value, discourage: f.discourage.checked, language, code } });
+          password: f.password.value, discourage: f.discourage.checked, language, code: f.code ? f.code.value.trim() : code } });
         success(f.username.value.trim());
       } catch (err) { msg.innerHTML = `<div class="error">${esc(err.message)}</div>`; }
     };
