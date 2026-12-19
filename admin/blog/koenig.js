@@ -17,6 +17,7 @@ import { pickMedia } from '../media.js';
 import { uploadFile } from '../media/convert.js';
 import { aiDialog, aiStatus } from '../ai.js';
 import { richEditor } from './rich.js';
+import { ATTR as VISUAL, pickVisual, showVisuals, customise } from '../visuals.js';
 import { htmlToDoc, docToHtml, toPreviewDoc, fromPreviewDoc, previewUrl, fromPreviewHtml, safeEmbedHtml } from './convert.js';
 
 const VENDOR = new URL('../vendor/', import.meta.url).pathname;
@@ -65,7 +66,7 @@ export function loadKoenig() {
 // ---------------------------------------------------------------- the card menu (+ button and /)
 
 // Commands of our own: Lexical commands are compared by identity, so any object will do.
-const CMD = { library: { cms: 'library-image' }, gallery: { cms: 'library-gallery' }, code: { cms: 'code' } };
+const CMD = { library: { cms: 'library-image' }, gallery: { cms: 'library-gallery' }, code: { cms: 'code' }, visual: { cms: 'visual' } };
 const TABLE = '<table>\n  <thead><tr><th>Heading</th><th>Heading</th><th>Heading</th></tr></thead>\n  <tbody>\n    <tr><td>Cell</td><td>Cell</td><td>Cell</td></tr>\n    <tr><td>Cell</td><td>Cell</td><td>Cell</td></tr>\n  </tbody>\n</table>';
 
 function nodeClass(K, type) { return K.DEFAULT_NODES.find(n => n.getType && n.getType() === type); }
@@ -90,7 +91,8 @@ function setupMenu(K) {
   if (htmlItem) {
     htmlItem.desc = 'Write or paste HTML';
     html.kgMenu = [htmlItem, { label: 'Table', desc: 'A table, edited as HTML', Icon: htmlItem.Icon, insertCommand: htmlItem.insertCommand,
-      insertParams: { html: TABLE }, matches: ['table', 'grid'], priority: 19 }];
+      insertParams: { html: TABLE }, matches: ['table', 'grid'], priority: 19 },
+      { label: 'Visualization', desc: 'A chart, or another one from the library', Icon: htmlItem.Icon, insertCommand: CMD.visual, matches: ['chart', 'graph', 'visual', 'figures'], priority: 13 }];
   }
   if (code && htmlItem) code.kgMenu = { label: 'Code', desc: 'A block of code with its language', Icon: htmlItem.Icon, insertCommand: CMD.code,
     matches: ['code', 'snippet-code', 'pre'], priority: 12, shortcut: '```' };
@@ -257,7 +259,7 @@ const rootOf = editor => stateOf(editor)._nodeMap.get('root');
 
 export function writingEditor({ html = '', doc = null, source = '', onChange = () => {}, placeholder = 'Begin writing…', onWords = null, checkGrammar = true } = {}) {
   const el = h(`<div class="kg"><div class="kg__loading" role="status"><span class="ai-spinner" aria-hidden="true"></span> Loading the editor…</div></div>`);
-  let original = html || '', editor = null, kapi = null, fallback = null, root = null, grammar = null, baseline = null, touched = false;
+  let original = html || '', editor = null, kapi = null, fallback = null, root = null, grammar = null, baseline = null, touched = false, stopVisuals = () => {};
   let readyResolve;
   const ready = new Promise(r => { readyResolve = r; });
 
@@ -411,6 +413,7 @@ export function writingEditor({ html = '', doc = null, source = '', onChange = (
     destroy() {
       if (grammar && grammar.detach) grammar.detach();
       if (aiPill) aiPill.remove();
+      stopVisuals();
       document.removeEventListener('selectionchange', onSel);
       if (root) root.unmount();
     },
@@ -475,6 +478,21 @@ export function writingEditor({ html = '', doc = null, source = '', onChange = (
     return wait().then(ed => {
       editor = ed;
       registerCommands(K, ed);
+      stopVisuals = showVisuals(mount, (figure, marker) => {          // customised: the card that holds it gets the new marker
+        const nth = [...mount.querySelectorAll(`figure[${VISUAL}]`)].filter(f => f.closest('[data-lexical-decorator]') === figure.closest('[data-lexical-decorator]')).indexOf(figure);
+        acted = true;
+        ed.update(() => {
+          for (const [key, node] of ed._pendingEditorState._nodeMap) {
+            if (node.getType() !== 'html' || !(ed.getElementByKey(key) || { contains: () => false }).contains(figure)) continue;
+            const t = document.createElement('template');
+            t.innerHTML = node.getLatest().html;
+            const old = t.content.querySelectorAll(`figure[${VISUAL}]`)[nth];
+            if (!old) return;
+            old.replaceWith(...Object.assign(document.createElement('template'), { innerHTML: marker }).content.childNodes);
+            node.getWritable().html = t.innerHTML;
+          }
+        });
+      });
       baseline = JSON.stringify(json());
       loadStats.ready = performance.now() - loadStats.start;
       el.classList.add('kg--ready');
@@ -547,6 +565,12 @@ function registerCommands(K, editor) {
       const images = await Promise.all(list.map(libraryImage));
       insertAt(key, galleryCmd, { images: images.map((im, i) => ({ ...im, row: Math.floor(i / 3), caption: '' })) });
     }).catch(fail);
+    return true;
+  }, HIGH);
+  const htmlCmd = (menuOf(nodeClass(K, 'html'))[0] || {}).insertCommand;
+  editor.registerCommand(CMD.visual, () => {
+    const key = topKey();
+    pickVisual().then(id => id && customise({ id, ok: 'Add to the post' })).then(v => { if (v) insertAt(key, htmlCmd, { html: v.marker }); }).catch(fail);
     return true;
   }, HIGH);
   editor.registerCommand(CMD.code, () => {

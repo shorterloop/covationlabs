@@ -15,7 +15,7 @@ const siteStyles = () => siteHead(api);
 
 // A live preview in the site's own look: our CSS (the template bridge first) goes before the site's stylesheets,
 // as on the published page, so the template wins. Returns { el, set(html, css, extraHead) }.
-function previewFrame(height = 520) {
+export function previewFrame(height = 520) {
   const el = h(`<iframe class="fx-preview" title="Preview" style="height:${height}px"></iframe>`);
   let last = '';
   return {
@@ -30,12 +30,12 @@ function previewFrame(height = 520) {
   };
 }
 
-const debounce = (fn, ms = 350) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+export const debounce = (fn, ms = 350) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const query = () => Object.fromEntries(new URLSearchParams(location.search));
 const go = to => goTo('/admin/' + to);
 
 // Design choices drawn in the template's accent colour, so they look like the site.
-function designTiles(designs, current, name, kit) {
+export function designTiles(designs, current, name, kit) {
   const acc = ((kit && kit.resolved) || {}).accent;
   const art = /^#[0-9a-f]{3,8}$/i.test(acc || '') ? ` style="--brand:${acc}"` : '';
   return `<div class="fx-tiles" role="radiogroup">${designs.map(d => `<label class="fx-tile${d.id === current ? ' on' : ''}">
@@ -43,7 +43,7 @@ function designTiles(designs, current, name, kit) {
     <span class="fx-tile__art fx-art--${esc(name)}-${esc(d.id)}" aria-hidden="true"${art}><i></i><i></i><i></i></span>
     <strong>${esc(d.name)}</strong><span class="hint">${esc(d.description)}</span></label>`).join('')}</div>`;
 }
-function bindTiles(root, onPick) {
+export function bindTiles(root, onPick) {
   root.querySelectorAll('.fx-tiles').forEach(g => g.addEventListener('change', e => {
     g.querySelectorAll('.fx-tile').forEach(t => t.classList.toggle('on', t.querySelector('input').checked));
     onPick && onPick(e.target.value);

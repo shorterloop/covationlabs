@@ -268,7 +268,7 @@ ALLOWED = {
     's': (), 'del': (), 'ins': (), 'mark': (), 'sub': (), 'sup': (), 'small': (), 'kbd': (), 'abbr': (), 'cite': (),
     'a': ('href', 'target', 'rel', 'download', 'data-type', 'data-id'), 'ul': (), 'ol': ('start', 'reversed', 'type'), 'li': (),
     'blockquote': ('cite',), 'pre': (), 'code': (), 'hr': (),
-    'img': ('src', 'alt', 'width', 'height', 'srcset', 'sizes', 'data-id', 'data-object-fit', 'data-object-position'), 'figure': (),
+    'img': ('src', 'alt', 'width', 'height', 'srcset', 'sizes', 'data-id', 'data-object-fit', 'data-object-position'), 'figure': ('data-cms-visual', 'data-settings'),
     'figcaption': (), 'table': (), 'thead': (), 'tbody': (), 'tfoot': (), 'tr': (), 'caption': (),
     'th': ('colspan', 'rowspan', 'scope', 'data-align'), 'td': ('colspan', 'rowspan', 'data-align'), 'div': ('data-callout',), 'span': (),
     'aside': ('data-callout',), 'details': ('open',), 'summary': (), 'dl': (), 'dt': (), 'dd': (), 'time': ('datetime',),
@@ -646,6 +646,12 @@ def render_body(body):
     body = re.sub(r'<!--\s*/?wp:[\s\S]*?-->\n?', '', body)
     body = re.sub(r'<img\b(?![^>]*\sloading=)', '<img loading="lazy" decoding="async"', body)
     return neutral_classes(body).strip()
+
+
+def feed_body(it):
+    """The body for news readers: charts as tables of their numbers."""
+    from features import visuals
+    return visuals.for_feed(render_body(it.get('body')))
 
 
 def theme_cards(body):
@@ -1545,7 +1551,7 @@ def rss(lst, st):
                     + ''.join(f'<category>{x(cat_name(c))}</category>' for c in it['categories'])
                     + (f'<dc:creator>{x(author_of(it["authors"][0])["name"])}</dc:creator>' if it['authors'] else '')
                     + f'<description>{x(it.get("excerpt") or clip(it.get("body"), 300))}</description>'
-                    f'<content:encoded>{cdata(render_body(it.get("body")))}</content:encoded></item>')
+                    f'<content:encoded>{cdata(feed_body(it))}</content:encoded></item>')
     built = (parse_time(lst[0].get('updatedAt')) if lst else None) or now_utc()
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" '
             'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
@@ -1560,7 +1566,7 @@ def json_feed(lst, st):
         'version': 'https://jsonfeed.org/version/1.1', 'title': st['titles']['posts'], 'home_page_url': absu(f'/{b}/'),
         'feed_url': absu(f'/{b}/feed.json'), 'description': st['intros']['posts'],
         'items': [{'id': absu(url_of('posts', it, st)), 'url': absu(url_of('posts', it, st)), 'title': it['title'],
-                   'content_html': render_body(it.get('body', '')), 'summary': it.get('excerpt') or clip(it.get('body'), 300),
+                   'content_html': feed_body(it), 'summary': it.get('excerpt') or clip(it.get('body'), 300),
                    'date_published': it.get('publishAt'), 'date_modified': it.get('updatedAt'),
                    **({'image': absu(it['cover'])} if it.get('cover') else {}),
                    'tags': it['tags'], 'authors': [{'name': author_of(a)['name']} for a in it['authors']]} for it in lst[:30]]},

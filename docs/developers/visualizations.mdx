@@ -1,0 +1,108 @@
+---
+title: "Make a visualization"
+description: "Package a React component, a script or a whole HTML page, so editors can add it to pages and posts and customise it."
+icon: "shapes"
+---
+
+A visualization is a set of built files. You upload it once in **Content → Visualizations**; editors add it to pages and posts and fill in the fields you chose. The CMS doesn't build anything, so upload the output of your build, not its source.
+
+There are two ways to make one:
+
+| | In the page | In a frame |
+| --- | --- | --- |
+| Upload | A `.zip` with a script, usually a stylesheet, and a piece of HTML | One `.html` file, or a `.zip` with a whole HTML document |
+| Styles | Share the page with the template | Kept apart from the page |
+| Best for | Components that should look like part of the site | Something that already works as a page of its own |
+
+## In the page
+
+Put these in the zip. A folder around them is fine.
+
+- **One script.** It must be a single classic script, not a module.
+- **One stylesheet**, if you need it. Start its class names with a word of your own, so they don't meet the template's.
+- **One HTML file** with what shows until the script has run. Search engines, screen readers and visitors without scripts get it too. It holds only the part inside the visualization, without `<html>` or `<body>`.
+- **Pictures, fonts and data** the others use, with relative addresses.
+- **`visual.json`**, which describes it.
+
+The page gets an element for every place the visualization is used. The script finds them by the id on its own tag:
+
+```js
+const id = document.currentScript.dataset.visual;
+for (const el of document.querySelectorAll(`[data-visual="${id}"]`)) {
+  const values = JSON.parse(el.dataset.values);   // what the editor filled in
+  el.textContent = values.heading;
+}
+```
+
+`el.dataset.files` is the address of the uploaded files, with a `/` at the end. Read `document.currentScript` right away: it is empty inside callbacks.
+
+### A React component
+
+```jsx
+import { createRoot } from 'react-dom/client';
+import Demo from './Demo';
+
+const id = document.currentScript.dataset.visual;
+document.querySelectorAll(`[data-visual="${id}"]`).forEach(el =>
+  createRoot(el).render(<Demo {...JSON.parse(el.dataset.values)} />));
+```
+
+Bundle it with React into one file:
+
+```bash
+npx esbuild entry.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile=dist/demo.js
+```
+
+For the HTML, render the same component once with `renderToStaticMarkup` from `react-dom/server`. Pass `{{key}}` as the value of each prop, and the CMS puts the editor's words in.
+
+## In a frame
+
+Upload a whole HTML document. It loads its own scripts and styles, and the frame grows to fit what is in it. Set `height` in `visual.json` for a fixed height, for example when the document uses the height of the window.
+
+Scripts read the values from the element the CMS adds:
+
+```js
+const values = JSON.parse(document.getElementById('visual-values').textContent);
+```
+
+## visual.json
+
+```json
+{
+  "name": "Bar list",
+  "description": "Amounts as bars, with the largest first",
+  "fields": [
+    { "key": "heading", "label": "Heading", "default": "Where sign-ups come from" },
+    { "key": "color", "label": "Colour of the bars", "type": "color", "default": "#3c50c8" },
+    { "key": "rows", "label": "Numbers", "type": "table", "default": [["Channel", "Sign-ups"], ["Search", "480"]] }
+  ]
+}
+```
+
+| Key | What it is |
+| --- | --- |
+| `name` | The name in the library |
+| `description` | What it shows, for people who can't see it and for news feeds. Editors can write their own |
+| `fields` | What editors can change, up to 40 |
+| `height` | Pixels: the height of a frame, or the least height in the page |
+| `script`, `style`, `html` | The file to use, when there is more than one of a kind |
+
+Every field has a `key` (letters, numbers and `_`), and can have a `label`, a `help` text, a `default` and a `type`:
+
+| Type | The editor gets | The value |
+| --- | --- | --- |
+| `text` | One line. Used when there is no type | Text |
+| `long` | Several lines | Text |
+| `number` | A number | Number |
+| `link` | An address that starts with `https://`, `/`, `#`, `mailto:` or `tel:` | Text |
+| `image` | An address, or a picture from the media library | Text |
+| `color` | A colour | `#rrggbb` |
+| `check` | A tick box | `true` or `false` |
+| `choice` | A list. Needs `options` | One of them |
+| `table` | Cells to type in, or paste from a spreadsheet | A list of rows, each a list of texts. The first row holds the headings |
+
+In the HTML, `{{key}}` becomes the value as text, and a table field becomes a table. To use a field as an address, such as in `href`, give it the type `link` or `image`.
+
+## Limits
+
+A zip can be up to 15 MB, with 200 files that are 30 MB together. The HTML can be up to 600 KB. Files a site doesn't serve, such as source maps and Markdown, are left out, and the CMS names them after the upload.

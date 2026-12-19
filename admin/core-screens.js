@@ -190,7 +190,7 @@ const RECORDS = [[/^users$/, 'People'], [/^settings$/, 'Settings'], [/^config$/,
   [/^blog\/revisions\/([\w-]+)\//, m => `${ITEMS[m[1]] || 'Item'} history`], [/^(?:blog|collections)\/([\w-]+)\/[\w-]+$/, m => ITEMS[m[1]]],
   [/^blog\/(?:categories|categories-migrated)$/, 'Blog categories'], [/^blog\/resource-categories$/, 'Resource categories'],
   [/^blog\/authors$/, 'Authors'], [/^blog\/home$/, 'Blog home page'], [/^forms\/defs\//, 'Form'], [/^forms\//, 'Form messages'],
-  [/^faq\//, 'FAQs'], [/^design\//, 'Colours and fonts'], [/^theme-meta\//, 'Theme'], [/^library\/heroes\//, 'Hero'], [/^library\/menus\//, 'Mega menu'],
+  [/^faq\//, 'FAQs'], [/^visuals\//, 'Visualization'], [/^design\//, 'Colours and fonts'], [/^theme-meta\//, 'Theme'], [/^library\/heroes\//, 'Hero'], [/^library\/menus\//, 'Mega menu'],
   [/^components\//, 'Saved block'], [/^parts\//, 'Shared part'], [/^branding\//, 'Branding'], [/^seo\//, 'Search & AI'], [/^perf\//, 'Speed']];
 const idLike = s => /^[0-9a-f]{8,}$/i.test(s) || /^\d{8,}/.test(s);
 function recordName(key) {

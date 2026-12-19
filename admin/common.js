@@ -119,7 +119,8 @@ export const fail = err => toast(err.message || String(err), 'error');
 
 // ---- modal dialogs
 // actions: [{ label, kind: 'primary'|'danger'|'', onClick(close) -> false keeps it open }]
-export function modal({ title, body, actions = [], size: width = '' }) {
+// keep: a click outside or Escape does not close it, for boxes that hold a lot of typed work.
+export function modal({ title, body, actions = [], size: width = '', keep = false }) {
   const back = h(`<div class="modal-back"><div class="modal ${width}" role="dialog" aria-modal="true">
     <div class="modal__head"><h2></h2><button class="btn btn-ghost btn-sm modal__close" aria-label="Close">✕</button></div>
     <div class="modal__body"></div><div class="modal__foot"></div></div></div>`);
@@ -138,9 +139,9 @@ export function modal({ title, body, actions = [], size: width = '' }) {
     if (previous && previous.focus) previous.focus();
     api_.onClose && api_.onClose();
   };
-  const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const onKey = e => { if (e.key === 'Escape' && !keep) { e.stopPropagation(); close(); } };
   document.addEventListener('keydown', onKey, true);
-  back.addEventListener('mousedown', e => { if (e.target === back) close(); });
+  back.addEventListener('mousedown', e => { if (e.target === back && !keep) close(); });
   back.querySelector('.modal__close').onclick = close;
   for (const a of actions) {
     const b = h(`<button class="btn ${a.kind === 'primary' ? 'btn-primary' : a.kind === 'danger' ? 'btn-danger btn-solid' : ''}"></button>`);

@@ -1155,6 +1155,7 @@ const ICON = {
   pin: '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   chev: '<path d="m9 6 6 6-6 6"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  chart: '<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>',
   news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h10M7 16h10"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
   check: '<path d="M9 12l2 2 4-4"/><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/>', spell: '<path d="m3 16 4-11 4 11M4.5 12h5"/><path d="m13 15 3 3 5-6"/>',
   palette: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/><path d="M12 21a2 2 0 0 1 0-4h2a3 3 0 0 0 3-3"/>',
@@ -1395,7 +1396,7 @@ $('helpBtn').onclick = keysSheet;
 let addTab = 'blocks';
 const addBody = document.querySelector('.addBody'), addSearch = document.querySelector('.addSearch');
 const ADD_GROUP = { library: 'ready', blocks: 'ready', ai: 'create', html: 'create' };
-const ADD_ICON = { library: 'grid', ai: 'spark', blog: 'news', 'cms-forms': 'form', 'cms-faq': 'help' };
+const ADD_ICON = { library: 'grid', ai: 'spark', blog: 'news', 'cms-forms': 'form', 'cms-faq': 'help', 'cms-visuals': 'chart' };
 function pickAddTab(id) {
   addTab = id;
   addSearch.value = '';

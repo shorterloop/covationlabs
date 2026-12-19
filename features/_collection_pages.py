@@ -309,7 +309,7 @@ def feed_xml(coll, lst, st, title, path, desc):
                     + ''.join(f'<category>{x(cats.name_of(coll, c))}</category>' for c in it.get('categories') or [])
                     + (f'<dc:creator>{x(blog.author_of(it["authors"][0])["name"])}</dc:creator>' if coll == 'posts' and it.get('authors') else '')
                     + f'<description>{x(it.get("excerpt") or blog.clip(it.get("body"), 300))}</description>'
-                    + (f'<content:encoded>{cdata(blog.render_body(it.get("body")))}</content:encoded>' if coll == 'posts' else '')
+                    + (f'<content:encoded>{cdata(blog.feed_body(it))}</content:encoded>' if coll == 'posts' else '')
                     + '</item>')
     built = (blog.parse_time(lst[0].get('updatedAt')) if lst else None) or blog.now_utc()
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" '

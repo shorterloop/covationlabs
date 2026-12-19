@@ -4,6 +4,7 @@ import { esc } from './common.js';
 
 // Turn site-root addresses into draft addresses, so previews show unpublished files.
 export function toPreview(html, prefix = '/admin/preview/') {
+  prefix = prefix.replace(/^(\/admin\/preview\/).*/, '$1');   // a page in a folder: the site's root is still the draft's root
   return html.replace(/(\s(?:src|href|poster|data-src)=["'])\/(?!\/|preview\/|theme-preview\/|admin\/|api\/)/g, `$1${prefix}`)
     .replace(/(\ssrcset=["'])([^"']*)/g, (m, a, set) => a + set.split(',').map(s => s.trim().replace(/^\/(?!\/)/, prefix)).join(', '));
 }

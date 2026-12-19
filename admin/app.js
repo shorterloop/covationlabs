@@ -100,7 +100,7 @@ const GROUPS = ['', 'Content', 'Look', 'Grow', 'Manage', 'You'];
 // Screens in 'You' are in the account menu at the foot, not in the list.
 const PLACE = {
   overview: ['', 10], pages: ['', 20], media: ['', 30], publish: ['', 40, 'Publish'],
-  blog: ['Content', 10], resources: ['Content', 20], glossary: ['Content', 30], faqs: ['Content', 40],
+  blog: ['Content', 10], resources: ['Content', 20], glossary: ['Content', 30], faqs: ['Content', 40], visuals: ['Content', 45],
   themes: ['Look', 10], design: ['Look', 20, 'Colours and fonts'], blocks: ['Look', 30, 'Components'],
   health: ['Grow', 5], leads: ['Grow', 10], forms: ['Grow', 20], seo: ['Grow', 30], analytics: ['Grow', 40],
   settings: ['Manage', 10], users: ['Manage', 20], consent: ['Manage', 30], ai: ['Manage', 40], mcp: ['Manage', 45], code: ['Manage', 50], activity: ['Manage', 60],

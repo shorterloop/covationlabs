@@ -20,7 +20,7 @@
         "tab": "Guides",
         "groups": [
           { "group": "Get started", "pages": ["index", "quickstart", "setup", "how-it-works"] },
-          { "group": "Build your site", "pages": ["guides/themes", "guides/pages", "guides/media", "guides/media-storage", "guides/design", "guides/blog", "guides/forms-and-leads", "guides/faqs"] },
+          { "group": "Build your site", "pages": ["guides/themes", "guides/pages", "guides/media", "guides/media-storage", "guides/design", "guides/blog", "guides/forms-and-leads", "guides/faqs", "guides/visuals"] },
           { "group": "Publish", "pages": ["publish/publishing", "publish/environments", "publish/hosting", "publish/custom-domain", "publish/addresses-and-redirects", "publish/github"] },
           { "group": "Site settings", "pages": ["settings/branding", "settings/search-engines", "settings/analytics", "settings/cookie-consent", "settings/website-health", "settings/seo-skills", "settings/ai", "settings/ai-apps"] },
           { "group": "People and security", "pages": ["people/roles", "people/sign-in", "people/your-account", "people/activity", "people/security"] }
@@ -35,7 +35,7 @@
       {
         "tab": "Developers",
         "groups": [
-          { "group": "Extend the CMS", "pages": ["developers/theme-authoring", "developers/features", "developers/addresses"] },
+          { "group": "Extend the CMS", "pages": ["developers/theme-authoring", "developers/visualizations", "developers/features", "developers/addresses"] },
           { "group": "Open source", "pages": ["developers/contributing"] }
         ]
       }

@@ -73,7 +73,7 @@ export function themeHtml(html, kit) {
   return t.innerHTML;
 }
 
-const OURS = ['data-cms-theme', 'data-cms-forms', 'data-cms-faq', 'data-cms-consent', 'data-cms-blog', 'data-cms-preview'];
+const OURS = ['data-cms-theme', 'data-cms-forms', 'data-cms-faq', 'data-cms-visuals', 'data-cms-consent', 'data-cms-blog', 'data-cms-preview'];
 // Put a <style> or <link> into a document's head before the template's stylesheets, so the template wins every tie.
 export function beforeTheme(doc, node) {
   const first = [...doc.head.querySelectorAll('link[rel~="stylesheet"], style')]

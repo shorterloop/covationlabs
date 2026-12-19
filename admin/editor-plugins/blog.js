@@ -21,7 +21,7 @@ export default function setup(api) {
           grid = api.ui.h('<div class="thumbs"></div>');
           body.append(grid);
         }
-        const t = api.ui.thumb(b, api.stylesHead, api.prefix);
+        const t = api.ui.thumb(b, api.stylesHead, api.prefix + api.page.slice(0, api.page.lastIndexOf('/') + 1));
         t.onclick = () => api.insertHTML(b.html);
         grid.append(t);
       }

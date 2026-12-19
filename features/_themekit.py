@@ -22,7 +22,7 @@ import urllib.parse
 from html.parser import HTMLParser
 
 STORE_KEY = 'design/themekit'
-OURS = re.compile(r'^(lib-|cmsf|cmsq|cmsc|cmsp|blg-|cms-|fx-|ds-)')
+OURS = re.compile(r'^(lib-|cmsf|cmsq|cmsc|cmsp|cmsv|blg-|cms-|fx-|ds-)')
 SIZE = re.compile(r'(?:^|[-_])(xs|sm|small|lg|large|xl|big|mini|tiny|wide|block|full)$', re.I)
 BTN_NAME = re.compile(r'(?:^|[-_])(btn|button|cta)(?:$|[-_])|^(btn|button|cta)', re.I)
 CLASS = re.compile(r'^-?[_a-zA-Z][\w-]{0,60}$')

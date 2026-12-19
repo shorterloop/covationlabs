@@ -1,0 +1,47 @@
+---
+title: "Visualizations"
+description: "Add charts and other visualizations to any page or post, and set their words, numbers and look right there."
+icon: "chart-column"
+---
+
+**Content → Visualizations** is your library of visualizations. **Charts** comes with the CMS. People who can edit code can upload others, such as an animated diagram or a product demo made in React.
+
+You add one to a page or a post and customise it there. The settings belong to that place, so the same visualization can show different numbers on every page.
+
+## Add one
+
+- **To a page:** in the editor, choose **Add → Visualizations** and pick one. Set it up with the preview beside it, then choose **Add to the page**.
+- **To a post:** press **+** or type `/`, choose **Visualization** and pick one.
+
+To change it later, select it and choose **Customise**. It goes live with the page or post when you publish.
+
+## Charts
+
+| Kind | Use it for |
+| --- | --- |
+| Columns | Amounts side by side, or by month or year |
+| Bars | Amounts whose names are long |
+| Line | Change over time. An empty cell is a gap in the line |
+| Area | Change over time, with the amount filled in |
+| Pie | Parts of one whole. From the seventh part on, the smallest ones become "Other" |
+| Numbers | A row of figures that stand on their own, such as "4.8/5 from 320 reviews" |
+
+Type the numbers in the cells, paste cells copied from a spreadsheet, or choose **Paste or upload a table** for a CSV file. The first row holds the headings and the first column the names. Numbers can be typed the way you write them: `1,200`, `1.234,50`, `$4.50` and `12%` all work.
+
+Columns and bars can be stacked. They always start at zero, so their lengths can be compared. A chart shows up to 8 series and 200 rows; columns and bars show up to 40 rows.
+
+Charts are drawn when the site is published, as plain HTML and SVG. They load no script, follow the template's fonts and main colour, and have a separate drawing for phones. Every chart also carries its numbers as a table. Visitors can open it under the chart, unless you turn that off, and search engines, screen readers and the Markdown copies of your pages always get it. News feeds show the table in place of the chart.
+
+## Upload one
+
+Choose **Upload a visualization** and pick a `.zip` with the built files, or one `.html` file. [Make a visualization](/developers/visualizations) explains what goes in it.
+
+**Replace files** puts new files in place of the old ones. Every page that shows the visualization gets them at the next publish and keeps its own words and settings. One that is in use can't be deleted.
+
+<Warning>
+An uploaded visualization runs its script on your site. Upload only code you trust.
+</Warning>
+
+## Who can do what
+
+Everyone who can edit a page or write a post can add and customise visualizations. Uploading, replacing, renaming and deleting them needs the permission **Edit raw files (HTML, CSS, JavaScript)**, which owners, admins and designers have.
